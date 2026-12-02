@@ -41,7 +41,9 @@ class RecruiterService:
                     "rating": analysis.rating,
                     "skills": found_skills,
                     "matched_skill_count": matched_count,
-                    "uploaded_at": resume.uploaded_at.strftime("%Y-%m-%d %H:%M") if resume.uploaded_at else "",
+                    "uploaded_at": (
+                        resume.created_at.strftime("%Y-%m-%d %H:%M") if getattr(resume, "created_at", None) else ""
+                    ),
                 }
             )
 

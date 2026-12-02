@@ -22,7 +22,9 @@ import {
   ChevronRight,
   Sparkles,
   Layers,
-  X
+  X,
+  DollarSign,
+  Send
 } from 'lucide-react';
 
 export default function Sidebar({ 
@@ -48,6 +50,8 @@ export default function Sidebar({
   const buildItems = [
     { id: 'builder', label: 'Interactive Resume Builder', icon: Layout },
     { id: 'rewriter', label: 'Resume Bullet Rewriter', icon: Edit3 },
+    { id: 'outreach', label: 'Cold Outreach & Referrals', icon: Send },
+    { id: 'offer-negotiator', label: 'Offer & Comp Negotiator', icon: DollarSign },
     { id: 'portfolio', label: 'Portfolio Website Generator', icon: Globe },
     { id: 'cover-letter', label: 'Cover Letter Generator', icon: Mail },
     { id: 'tracker', label: 'Job Application Kanban', icon: Kanban }

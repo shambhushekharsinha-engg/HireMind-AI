@@ -3,7 +3,7 @@ import io
 import os
 from typing import Any, Dict, List
 
-from app.services.nlp_engine import nlp
+from app.services.nlp_engine import NLPEngine
 from app.services.resume_parser import ResumeParser
 from app.services.resume_quality_pipeline import resume_quality_pipeline
 from app.services.vector_store import faiss_vector_store
@@ -39,7 +39,7 @@ class KaggleDatasetTrainer:
                 continue
 
             cleaned_text = ResumeParser.clean_text(resume_text)
-            extracted_skills = nlp.extract_skills(cleaned_text)
+            extracted_skills = NLPEngine.extract_skills(cleaned_text)
             quality_res = resume_quality_pipeline.analyze(cleaned_text)
             ats_score = quality_res["overall_quality_score"]
 
@@ -94,7 +94,7 @@ class KaggleDatasetTrainer:
             if not raw_text.strip():
                 continue
 
-            extracted_skills = nlp.extract_skills(raw_text)
+            extracted_skills = NLPEngine.extract_skills(raw_text)
             quality_res = resume_quality_pipeline.analyze(raw_text)
             ats_score = quality_res["overall_quality_score"]
 

@@ -16,9 +16,13 @@ def get_embedding_model():
     if _embedding_model is not None:
         return _embedding_model
     try:
+        import os
+
         from sentence_transformers import SentenceTransformer
 
-        _embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+        # In testing or offline mode, load only from local cache to avoid blocking HTTP retries
+        is_testing = os.getenv("ENVIRONMENT", "").lower() == "testing"
+        _embedding_model = SentenceTransformer("all-MiniLM-L6-v2", local_files_only=is_testing)
         _has_sentence_transformer = True
         return _embedding_model
     except Exception:

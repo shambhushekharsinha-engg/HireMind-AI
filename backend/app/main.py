@@ -96,6 +96,11 @@ def auto_migrate_schema():
 
                 # 4. Job Applications Table
                 conn.execute(text("ALTER TABLE job_applications ADD COLUMN IF NOT EXISTS user_id INTEGER;"))
+                conn.execute(text("ALTER TABLE job_applications ADD COLUMN IF NOT EXISTS company VARCHAR;"))
+                conn.execute(text("ALTER TABLE job_applications ADD COLUMN IF NOT EXISTS position VARCHAR;"))
+                conn.execute(text("ALTER TABLE job_applications ADD COLUMN IF NOT EXISTS location VARCHAR;"))
+                conn.execute(text("ALTER TABLE job_applications ADD COLUMN IF NOT EXISTS salary_range VARCHAR;"))
+                conn.execute(text("ALTER TABLE job_applications ADD COLUMN IF NOT EXISTS tailored_resume_id INTEGER;"))
                 conn.execute(text("ALTER TABLE job_applications ADD COLUMN IF NOT EXISTS company_name VARCHAR;"))
                 conn.execute(text("ALTER TABLE job_applications ADD COLUMN IF NOT EXISTS job_title VARCHAR;"))
                 conn.execute(

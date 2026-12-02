@@ -22,6 +22,8 @@ import LinkedInOptimizerPage from './pages/LinkedInOptimizerPage';
 import VersionComparePage from './pages/VersionComparePage';
 import GitHubAnalyzerPage from './pages/GitHubAnalyzerPage';
 import CompanyInsightsPage from './pages/CompanyInsightsPage';
+import OfferNegotiatorPage from './pages/OfferNegotiatorPage';
+import OutreachEnginePage from './pages/OutreachEnginePage';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -119,6 +121,14 @@ export default function App() {
 
           {activeTab === 'cover-letter' && (
             <CoverLetterPage latestAnalysis={latestAnalysis} />
+          )}
+
+          {activeTab === 'offer-negotiator' && (
+            <OfferNegotiatorPage />
+          )}
+
+          {activeTab === 'outreach' && (
+            <OutreachEnginePage latestAnalysis={latestAnalysis} />
           )}
 
           {activeTab === 'linkedin' && (

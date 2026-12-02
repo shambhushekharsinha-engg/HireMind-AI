@@ -93,6 +93,11 @@ async def upload_and_analyze_resume(
     )
 
     skills = eval_result["skills_found"]
+    missing_skills = eval_result.get("missing_skills", [])
+    strengths = eval_result.get("strengths", [])
+    suggestions = eval_result.get("recommendations", [])
+    career_suggestions = eval_result.get("career_suggestions", ["Software Engineering"])
+
     db_analysis = resume_repository.create_analysis(
         db,
         resume_id=db_resume.id,
@@ -100,10 +105,10 @@ async def upload_and_analyze_resume(
         ats_score=eval_result["ats_score"],
         rating=eval_result["rating"],
         skills_found=skills,
-        missing_skills=[],
-        strengths=["Strong formatting completeness", "Quantified bullet points detected"],
-        suggestions=eval_result["recommendations"],
-        section_scores=eval_result["quality_breakdown"]["feature_breakdown"],
+        missing_skills=missing_skills,
+        strengths=strengths,
+        suggestions=suggestions,
+        section_scores=eval_result["section_scores"],
     )
 
     # 7. Audit Logging & Background Processing
@@ -119,17 +124,21 @@ async def upload_and_analyze_resume(
     )
 
     return {
+        "analysis_id": db_analysis.id,
         "filename": file.filename,
         "resume_id": db_resume.id,
         "ats_score": eval_result["ats_score"],
         "rating": eval_result["rating"],
         "skills_found": skills,
-        "missing_skills": [],
-        "strengths": ["Strong formatting completeness", "Quantified bullet points detected"],
-        "suggestions": eval_result["recommendations"],
-        "career_suggestions": ["Software Engineering", "Full-Stack Development"],
-        "section_scores": eval_result["quality_breakdown"]["feature_breakdown"],
+        "missing_skills": missing_skills,
+        "strengths": strengths,
+        "suggestions": suggestions,
+        "career_suggestions": career_suggestions,
+        "section_scores": eval_result["section_scores"],
         "parsed_sections": sections,
+        "red_flags": eval_result.get("red_flags", []),
+        "audit_checks": eval_result.get("audit_checks", []),
+        "industry_classification": eval_result.get("industry_classification"),
     }
 
 

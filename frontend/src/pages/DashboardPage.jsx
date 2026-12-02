@@ -197,6 +197,22 @@ export default function DashboardPage({ setActiveTab, latestAnalysis, uxMode, on
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div onClick={() => setActiveTab('offer-negotiator')} className="glass-card glass-card-hover p-5 cursor-pointer space-y-2 group border-emerald-500/20">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <TrendingUp className="w-4 h-4" />
+            </div>
+            <h4 className="text-sm font-bold text-white group-hover:text-emerald-300 transition">Offer &amp; Comp Negotiator</h4>
+            <p className="text-xs text-gray-400">Benchmark Total Comp vs P50/P75/P90, calculate leverage &amp; generate counter-offer emails.</p>
+          </div>
+
+          <div onClick={() => setActiveTab('outreach')} className="glass-card glass-card-hover p-5 cursor-pointer space-y-2 group border-cyan-500/20">
+            <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+              <Mail className="w-4 h-4" />
+            </div>
+            <h4 className="text-sm font-bold text-white group-hover:text-cyan-300 transition">Cold Outreach &amp; Referrals</h4>
+            <p className="text-xs text-gray-400">Bypass ATS queues with Hiring Manager Cold Emails, 300-char LinkedIn notes &amp; referral scripts.</p>
+          </div>
+
           <div onClick={() => setActiveTab('portfolio')} className="glass-card glass-card-hover p-5 cursor-pointer space-y-2 group">
             <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
               <Globe className="w-4 h-4" />

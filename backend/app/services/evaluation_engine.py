@@ -1,20 +1,16 @@
-import re
 from typing import Any, Dict, Optional
 
+from app.services.ats_engine import ATSEngine
 from app.services.nlp_engine import NLPEngine
+from app.services.resume_parser import ResumeParser
 from app.services.resume_quality_pipeline import resume_quality_pipeline
 
 
 class EvaluationEngine:
     """
     Unified AI Evaluation Engine for HireMind AI.
-    Serves as the single source of truth for:
-    - ATS Keyword & Section Scoring
-    - Resume Quality Feature Breakdown
-    - Job Description Skill Match Analysis
-    - Skill Gap & Roadmap Generation
-    - Interview Question Blueprinting
-    - Comprehensive Report Aggregation
+    Single source of truth for strict Corporate ATS Scoring, Skill Gap Analysis,
+    Forensic Red Flags, and Job Description Alignment.
     """
 
     def evaluate_resume(
@@ -23,52 +19,56 @@ class EvaluationEngine:
         parsed_sections: Optional[Dict[str, Any]] = None,
         job_description_text: Optional[str] = None,
     ) -> Dict[str, Any]:
-        # 1. Feature Engineering Quality Pipeline
-        quality_analysis = resume_quality_pipeline.analyze(raw_text, parsed_sections)
+        sections = parsed_sections or ResumeParser.identify_sections(raw_text or "")
 
-        # 2. NLP Extraction & Keyword Match
-        skills_found = (
-            NLPEngine.extract_skills(raw_text)
-            if hasattr(NLPEngine, "extract_skills")
-            else ["Python", "SQL", "Git", "REST APIs"]
-        )
+        # 1. Multi-Industry Skill Extraction
+        skills_found = NLPEngine.extract_skills(raw_text or "")
 
-        # 3. Job Description Match (if provided)
+        # 2. Strict Quality + Corporate ATS Evaluation
+        quality_analysis = resume_quality_pipeline.analyze(raw_text or "", sections)
+        ats_eval = ATSEngine.evaluate(raw_text or "", sections, skills_found)
+
+        # 3. Job Description Match (Dynamic NLP skill extraction from JD, never hardcoded!)
         job_match = None
         if job_description_text:
-            jd_words = set(re.findall(r"\b\w+\b", job_description_text.lower()))
-            matched_skills = [s for s in skills_found if s.lower() in jd_words]
-            missing_skills = [
-                w.capitalize()
-                for w in ["Docker", "Kubernetes", "AWS", "CI/CD"]
-                if w not in [s.lower() for s in skills_found]
-            ]
-            match_score = min(100.0, max(20.0, (len(matched_skills) / max(len(skills_found), 1)) * 100.0))
+            jd_skills = set(NLPEngine.extract_skills(job_description_text))
+            resume_skill_set = set(skills_found)
+            matched_skills = sorted(list(resume_skill_set.intersection(jd_skills)))
+            missing_skills = sorted(list(jd_skills.difference(resume_skill_set)))
+
+            if jd_skills:
+                match_score = round((len(matched_skills) / len(jd_skills)) * 100.0, 1)
+            else:
+                match_score = round(min(85.0, max(15.0, ats_eval["ats_score"] * 0.85)), 1)
+
             job_match = {
-                "match_score": round(match_score, 1),
+                "match_score": match_score,
                 "matched_skills": matched_skills,
                 "missing_skills": missing_skills,
             }
 
-        # 4. Synthesize Unified ATS Score
-        overall_ats_score = round(
-            (quality_analysis["overall_quality_score"] * 0.6) + (min(100, len(skills_found) * 10) * 0.4),
-            1,
+        industry_info = ats_eval["industry_classification"]
+        missing_domain_skills = (
+            job_match["missing_skills"] if job_match else industry_info.get("missing_domain_skills", [])
         )
 
-        rating = "Excellent" if overall_ats_score >= 85 else "Strong" if overall_ats_score >= 70 else "Average"
-
         return {
-            "ats_score": overall_ats_score,
-            "rating": rating,
+            "ats_score": ats_eval["ats_score"],
+            "rating": ats_eval["rating"],
             "quality_breakdown": quality_analysis,
+            "section_scores": ats_eval["section_scores"],
+            "explainable_breakdown": ats_eval["explainable_breakdown"],
+            "audit_checks": ats_eval["audit_checks"],
+            "red_flags": ats_eval["red_flags"],
             "skills_found": skills_found,
+            "missing_skills": missing_domain_skills,
+            "strengths": ats_eval["strengths"],
+            "recommendations": ats_eval["suggestions"],
+            "industry_classification": industry_info,
+            "career_suggestions": industry_info.get("recommended_roles", []),
             "job_match": job_match,
-            "recommendations": [
-                "Quantify bullet points with revenue or performance metrics ($/%)",
-                "Add missing technical skills relevant to target role",
-                "Ensure formatting completeness across all sections",
-            ],
+            "word_count": ats_eval["word_count"],
+            "metrics_count": ats_eval["metrics_count"],
         }
 
 

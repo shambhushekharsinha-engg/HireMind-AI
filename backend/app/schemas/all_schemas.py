@@ -98,6 +98,7 @@ class CoachAskResponse(BaseModel):
 
 # --- Resume Analysis ---
 class ResumeAnalysisResult(BaseModel):
+    analysis_id: Optional[int] = None
     filename: str
     resume_id: int
     ats_score: float
@@ -109,6 +110,9 @@ class ResumeAnalysisResult(BaseModel):
     career_suggestions: List[str]
     section_scores: Dict[str, float]
     parsed_sections: Dict[str, str]
+    red_flags: Optional[List[str]] = []
+    audit_checks: Optional[List[Dict[str, Any]]] = []
+    industry_classification: Optional[Dict[str, Any]] = None
 
 
 # --- Job Match ---
