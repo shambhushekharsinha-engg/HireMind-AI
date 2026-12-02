@@ -1,15 +1,27 @@
 import re
 from typing import Dict, List, Set
 
-import spacy
+# Lazy-loaded spaCy model to prevent 6-10s startup overhead and 150MB RAM spike during boot
+nlp = None
+_spacy_attempted = False
 
-try:
-    nlp = spacy.load("en_core_web_sm")
-except Exception:
+
+def get_nlp():
+    global nlp, _spacy_attempted
+    if _spacy_attempted:
+        return nlp
+    _spacy_attempted = True
     try:
-        nlp = spacy.load("en")
+        import spacy
+
+        try:
+            nlp = spacy.load("en_core_web_sm")
+        except Exception:
+            nlp = spacy.load("en")
     except Exception:
         nlp = None
+    return nlp
+
 
 # Canonical Skill Normalization Dictionary Map across 16+ Industry Verticals
 # (Alias -> Canonical Name)
@@ -463,10 +475,11 @@ class NLPEngine:
         lines = [line.strip() for line in text.split("\n") if line.strip()]
         top_text = "\n".join(lines[:10])
 
-        # 1. spaCy NER PERSON detection
-        if nlp:
+        # 1. spaCy NER PERSON detection (lazy-loaded)
+        nlp_model = get_nlp()
+        if nlp_model:
             try:
-                doc = nlp(top_text)
+                doc = nlp_model(top_text)
                 for ent in doc.ents:
                     if ent.label_ == "PERSON":
                         raw_name = ent.text.strip().split("\n")[0].strip()

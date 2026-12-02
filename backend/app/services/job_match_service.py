@@ -1,8 +1,6 @@
 from typing import Any, Dict
 
 from app.services.nlp_engine import NLPEngine
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 
 # Lazy-loaded SentenceTransformer for dense embeddings to ensure sub-second startup
 _embedding_model = None
@@ -51,6 +49,9 @@ class JobMatchService:
 
         # 2. Sparse TF-IDF Cosine Similarity (40% weight of semantic score)
         try:
+            from sklearn.feature_extraction.text import TfidfVectorizer
+            from sklearn.metrics.pairwise import cosine_similarity
+
             vectorizer = TfidfVectorizer(stop_words="english")
             tfidf_matrix = vectorizer.fit_transform([resume_text, job_description])
             tfidf_sim = float(cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]) * 100.0
@@ -61,6 +62,8 @@ class JobMatchService:
         model = get_embedding_model()
         if model is not None:
             try:
+                from sklearn.metrics.pairwise import cosine_similarity
+
                 embeddings = model.encode([resume_text[:2000], job_description[:2000]])
                 embedding_sim = float(cosine_similarity([embeddings[0]], [embeddings[1]])[0][0]) * 100.0
             except Exception:

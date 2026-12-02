@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import threading
 import time
 import uuid
 
@@ -24,15 +25,6 @@ from sqlalchemy.sql import text
 # Configure Structured JSON Logging
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger("hiremind")
-
-# Execute Fail-Fast Startup System Check
-run_startup_checks()
-
-# Initialize DB tables & Run Auto Schema Migration for PostgreSQL / SQLite
-try:
-    Base.metadata.create_all(bind=engine)
-except Exception as e:
-    logger.warning(f"Database table initialization notice: {e}")
 
 
 def auto_migrate_schema():
@@ -193,7 +185,21 @@ def auto_migrate_schema():
         logger.warning(f"Auto-migration notice: {e}")
 
 
-auto_migrate_schema()
+def _bootstrap_database_and_checks():
+    run_startup_checks()
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as e:
+        logger.warning(f"Database table initialization notice: {e}")
+    auto_migrate_schema()
+
+
+# Run synchronously on local SQLite (fast <10ms for dev/tests); run non-blocking daemon thread on remote PostgreSQL
+# so Render/Docker Uvicorn workers always bind $PORT in <2s without external DB cold-start timeouts.
+if engine.dialect.name == "sqlite":
+    _bootstrap_database_and_checks()
+else:
+    threading.Thread(target=_bootstrap_database_and_checks, daemon=True).start()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
