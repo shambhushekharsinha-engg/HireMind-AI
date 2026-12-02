@@ -4,7 +4,9 @@ from sqlalchemy.orm import sessionmaker
 
 db_url = settings.DATABASE_URL
 if db_url.startswith("postgres://"):
-    db_url = db_url.replace("postgres://", "postgresql://", 1)
+    db_url = db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+elif db_url.startswith("postgresql://"):
+    db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 # For SQLite, set check_same_thread=False. For PostgreSQL, enforce fast 5s connect_timeout to prevent Render boot hangs.
 is_sqlite = "sqlite" in db_url
